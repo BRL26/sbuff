@@ -8,8 +8,8 @@ import java.io.OutputStream
 import java.util.concurrent.Executors
 
 /**
- * The server. "Server on" means the official Freebuff CLI runs inside Alpine on this phone,
- * with the Android bridge up so the android command works. "Server off" stops both.
+ * The server. "Server on" means the official Freebuff CLI runs inside Ubuntu Linux on this
+ * phone, with the Android bridge up so the android command works. "Server off" stops both.
  */
 object ServerCore {
     enum class Status { OFF, STARTING, ON, STOPPING }
@@ -87,12 +87,15 @@ object ServerCore {
                 }
 
                 if (!cliInstalled(app)) {
-                    log("sbuff: installing the Freebuff CLI in Alpine (first run, this takes a few minutes)")
+                    log("sbuff: installing the Freebuff CLI in Ubuntu (first run, this takes a few minutes)")
                     val code = runSetup(
                         app, gen,
                         listOf(
-                            "/bin/sh", "-c",
-                            "apk add --no-cache nodejs npm gcompat libstdc++ libgcc bash && " +
+                            "/bin/bash", "-c",
+                            "export DEBIAN_FRONTEND=noninteractive; " +
+                                "apt-get update -qq && " +
+                                "apt-get install -y -qq --no-install-recommends " +
+                                "nodejs npm ca-certificates netcat-openbsd && " +
                                 // /bin/sh as bash: bash reads BASH_ENV, so commands run with "sh -c"
                                 // get the unknown-command mini help too.
                                 "ln -sf /bin/bash /bin/sh && " +
@@ -125,7 +128,7 @@ object ServerCore {
         }
     }
 
-    /** Run an install step inside Alpine and stream its output to the terminal log. */
+    /** Run an install step inside Ubuntu and stream its output to the terminal log. */
     private fun runSetup(app: Context, gen: Int, argv: List<String>): Int {
         if (gen != generation) return -1
         val p = Env.newProotProcess(app, argv)
@@ -152,7 +155,7 @@ object ServerCore {
         }
         cliProcess = p
         cliInput = p.outputStream
-        log("sbuff: Freebuff CLI started in /root/sbuff (Alpine)")
+        log("sbuff: Freebuff CLI started in /root/sbuff (Ubuntu)")
         setStatus(Status.ON)
 
         Thread({
@@ -219,12 +222,12 @@ object ServerCore {
         }
     }
 
-    /** Run "alpine <args>" from the sbuff app terminal. */
-    fun runAlpineFromApp(ctx: Context, args: List<String>) {
+    /** Run "linux <args>" (or its alias "alpine") from the sbuff app terminal. */
+    fun runLinuxFromApp(ctx: Context, args: List<String>) {
         val app = ctx.applicationContext
         try {
             Env.ensure(app) { log(it) }
-            val p = Env.newProotProcess(app, listOf("/usr/local/bin/alpine") + args)
+            val p = Env.newProotProcess(app, listOf("/usr/local/bin/linux") + args)
             pump(p) { log(it) }
             val code = p.waitFor()
             if (code != 0) log("[exit code $code]")

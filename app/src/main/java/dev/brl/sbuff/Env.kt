@@ -8,18 +8,18 @@ import java.io.FileOutputStream
 import java.util.zip.GZIPInputStream
 
 /**
- * The sbuff environment: an Alpine Linux root filesystem unpacked from the APK and run under
- * proot, plus the helper scripts (alpine, android, help) and AGENTS.md.
+ * The sbuff environment: an Ubuntu Linux root filesystem (glibc) unpacked from the APK and
+ * run under proot, plus the helper scripts (linux, alpine alias, android, help) and AGENTS.md.
  */
 object Env {
     const val BRIDGE_PORT = 47321
-    private const val ROOTFS_ASSET = "alpine-minirootfs.tgz"
+    private const val ROOTFS_ASSET = "rootfs.tgz"
 
     // Bump this whenever the bundled root filesystem changes. An old unpacked rootfs is then
     // replaced on the next server start (AGENTS.md and the workspace are kept).
-    private const val ROOTFS_VERSION = "3.22.8"
+    private const val ROOTFS_VERSION = "ubuntu-24.04.5"
 
-    fun rootfs(ctx: Context): File = File(ctx.filesDir, "alpine")
+    fun rootfs(ctx: Context): File = File(ctx.filesDir, "linux")
     fun workspace(ctx: Context): File = File(ctx.filesDir, "workspace")
     fun tmpDir(ctx: Context): File = File(ctx.cacheDir, "tmp").also { it.mkdirs() }
     fun agentsFile(ctx: Context): File = File(workspace(ctx), "AGENTS.md")
@@ -48,6 +48,15 @@ object Env {
             agents.writeText(assetText(ctx, "sbuff/AGENTS.md"))
         }
 
+        // Remove the old Alpine rootfs from older app versions.
+        val legacy = File(ctx.filesDir, "alpine")
+        if (legacy.exists()) {
+            try {
+                legacy.deleteRecursively()
+            } catch (_: Exception) {
+            }
+        }
+
         val root = rootfs(ctx)
         val marker = File(root, ".sbuff-ready")
         val ready = marker.exists() && try {
@@ -56,7 +65,7 @@ object Env {
             false
         }
         if (!ready) {
-            log("sbuff: unpacking Alpine Linux $ROOTFS_VERSION...")
+            log("sbuff: unpacking Ubuntu Linux $ROOTFS_VERSION...")
             root.deleteRecursively()
             root.mkdirs()
             try {
@@ -68,7 +77,7 @@ object Env {
                 throw e
             }
             marker.writeText("$ROOTFS_VERSION\n")
-            log("sbuff: Alpine Linux $ROOTFS_VERSION is ready")
+            log("sbuff: Ubuntu Linux $ROOTFS_VERSION is ready")
         }
 
         writeConfig(ctx, root)
@@ -77,26 +86,33 @@ object Env {
 
     private fun writeConfig(ctx: Context, root: File) {
         val resolv = File(root, "etc/resolv.conf")
-        if (!resolv.exists() || resolv.length() == 0L) {
-            resolv.parentFile?.mkdirs()
-            resolv.writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\nnameserver 9.9.9.9\n")
+        if (!resolv.isFile || resolv.length() == 0L) {
+            try {
+                resolv.delete()
+                resolv.parentFile?.mkdirs()
+                resolv.writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\nnameserver 9.9.9.9\n")
+            } catch (_: Exception) {
+            }
         }
         File(root, "root/sbuff").mkdirs()
         val etc = File(root, "etc/sbuff")
         etc.mkdirs()
 
-        writeFile(File(root, "usr/local/bin/alpine"), assetText(ctx, "sbuff/alpine.sh"), true)
+        val linuxScript = assetText(ctx, "sbuff/linux.sh")
+        writeFile(File(root, "usr/local/bin/linux"), linuxScript, true)
+        // Compatibility alias for the old command name.
+        writeFile(File(root, "usr/local/bin/alpine"), linuxScript, true)
         writeFile(File(root, "usr/local/bin/android"), assetText(ctx, "sbuff/android.sh"), true)
         writeFile(File(root, "usr/local/bin/help"), assetText(ctx, "sbuff/help.sh"), true)
         writeFile(File(etc, "help.txt"), helpText(ctx), false)
 
-        // Unknown-command mini help: loaded by bash (BASH_ENV, profile, .bashrc) and ash (ENV).
+        // Unknown-command mini help: loaded by bash (BASH_ENV, profile, .bashrc).
         writeFile(File(etc, "sbuff/shell.sh"), assetText(ctx, "sbuff/shell.sh"), false)
         writeFile(File(root, "etc/profile.d/sbuff.sh"), ". /etc/sbuff/shell.sh\n", false)
         appendLineIfMissing(File(root, "root/.bashrc"), ". /etc/sbuff/shell.sh")
 
-        // Use bash as /bin/sh when it is installed. Bash reads BASH_ENV for non-interactive
-        // "sh -c" commands, so the command_not_found_handle hook also runs there.
+        // Use bash as /bin/sh. Bash reads BASH_ENV for non-interactive "sh -c" commands,
+        // so the command_not_found_handle hook also runs there.
         if (File(root, "bin/bash").exists()) {
             val sh = File(root, "bin/sh")
             try {
@@ -145,7 +161,7 @@ object Env {
         }
     }
 
-    /** Build a process that runs a command inside the Alpine environment through proot. */
+    /** Build a process that runs a command inside the Ubuntu environment through proot. */
     fun newProotProcess(ctx: Context, argv: List<String>): Process {
         val root = rootfs(ctx).absolutePath
         val ws = workspace(ctx).absolutePath
