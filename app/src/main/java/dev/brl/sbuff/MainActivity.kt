@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private lateinit var serverSwitch: Switch
     private lateinit var statusPill: TextView
     private lateinit var serverDetail: TextView
+    private lateinit var signInBtn: Button
     private lateinit var logView: TextView
     private lateinit var logScroll: ScrollView
     private lateinit var input: EditText
@@ -53,6 +54,7 @@ class MainActivity : Activity() {
     private var updatingUi = false
     private var lastLogKey = ""
     private var lastStatus: ServerCore.Status? = null
+    private var lastSignedIn = false
     private var helpText = ""
 
     private val handler = Handler(Looper.getMainLooper())
@@ -153,7 +155,7 @@ class MainActivity : Activity() {
         }
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         labels.addView(label("Server", 16f, Color.parseColor("#E6EDF3"), bold = true))
-        serverDetail = label("Off. The Freebuff CLI is not running.", 12f, cMuted)
+        serverDetail = label("Off. Freebuff Desktop is not running.", 12f, cMuted)
         labels.addView(serverDetail)
         serverSwitch = Switch(this).apply {
             buttonTintList = ColorStateList(
@@ -175,6 +177,30 @@ class MainActivity : Activity() {
         row.addView(labels, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(serverSwitch)
         serverCard.addView(row)
+        signInBtn = Button(this).apply {
+            text = "Open sign-in page"
+            isAllCaps = false
+            textSize = 12f
+            setTextColor(cAccent)
+            typeface = Typeface.DEFAULT_BOLD
+            background = rounded(Color.parseColor("#15231C"), 12, cGreenStroke)
+            stateListAnimator = null
+            minWidth = 0
+            minHeight = 0
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+            visibility = View.GONE
+            setOnClickListener {
+                if (!ServerCore.openSignIn()) {
+                    ServerCore.log("sbuff: no sign-in link yet. Wait for Freebuff Desktop to start, then try again.")
+                }
+            }
+        }
+        serverCard.addView(
+            signInBtn,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(10) }
+        )
         root.addView(serverCard)
 
         // Terminal card
@@ -318,7 +344,7 @@ class MainActivity : Activity() {
             appendBtn,
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { leftMargin = dp(8) }
+            ).apply { leftMargin = dp(10) }
         )
         agentsCard.addView(
             appendRow,
@@ -336,8 +362,10 @@ class MainActivity : Activity() {
     private fun refresh() {
         val snap = ServerCore.snapshot()
         val status = snap.first
-        if (status != lastStatus) {
+        val signedIn = ServerCore.signedIn
+        if (status != lastStatus || signedIn != lastSignedIn) {
             lastStatus = status
+            lastSignedIn = signedIn
             updatingUi = true
             serverSwitch.isChecked = status != ServerCore.Status.OFF
             updatingUi = false
@@ -346,19 +374,27 @@ class MainActivity : Activity() {
                     statusPill.text = "OFF"
                     statusPill.setTextColor(cMuted)
                     statusPill.background = rounded(cSurface, 20, cStroke)
-                    serverDetail.text = "Off. The Freebuff CLI is not running."
+                    serverDetail.text = "Off. Freebuff Desktop is not running."
                 }
                 ServerCore.Status.STARTING -> {
                     statusPill.text = "STARTING"
                     statusPill.setTextColor(cAmber)
                     statusPill.background = rounded(cAmberBg, 20, cAmberStroke)
-                    serverDetail.text = "Starting. Preparing Ubuntu and the Freebuff CLI..."
+                    serverDetail.text = if (ServerCore.signedIn) {
+                        "Starting Freebuff Desktop..."
+                    } else {
+                        "Starting. First run installs Freebuff Desktop (about 1 GB)..."
+                    }
                 }
                 ServerCore.Status.ON -> {
                     statusPill.text = "ON"
                     statusPill.setTextColor(cAccent)
                     statusPill.background = rounded(cGreenBg, 20, cGreenStroke)
-                    serverDetail.text = "On. The Freebuff CLI is running on this phone."
+                    serverDetail.text = if (signedIn) {
+                        "On. Freebuff Desktop is signed in and running on this phone."
+                    } else {
+                        "On. Waiting for sign-in in the browser."
+                    }
                 }
                 ServerCore.Status.STOPPING -> {
                     statusPill.text = "STOPPING"
@@ -368,6 +404,9 @@ class MainActivity : Activity() {
                 }
             }
         }
+        val showSignIn = status == ServerCore.Status.ON && !signedIn && !ServerCore.signInUrl.isNullOrEmpty()
+        val signInVis = if (showSignIn) View.VISIBLE else View.GONE
+        if (signInBtn.visibility != signInVis) signInBtn.visibility = signInVis
         val lines = snap.second
         val key = lines.size.toString() + ":" + lines.hashCode()
         if (key != lastLogKey) {
@@ -407,9 +446,7 @@ class MainActivity : Activity() {
                 ServerCore.runAndroidFromApp(applicationContext, parts.drop(1))
             }, "sbuff-android").start()
             else -> {
-                if (!ServerCore.sendInput(text)) {
-                    ServerCore.log("sbuff: the server is off. Turn it on to use the Freebuff CLI, or type help.")
-                }
+                ServerCore.log("sbuff: unknown command. Type help. Use linux <command> for Ubuntu.")
             }
         }
     }
