@@ -13,8 +13,11 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
-      - name: Fetch binary assets
+      - name: Fetch Alpine root filesystem
         run: bash scripts/fetch-assets.sh
+
+      - name: Build proot (with statx support)
+        run: bash scripts/build-proot.sh
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
