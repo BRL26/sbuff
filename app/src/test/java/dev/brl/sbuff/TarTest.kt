@@ -26,14 +26,14 @@ class TarTest {
 
     private fun asset(): File {
         val candidates = listOf(
-            File("src/main/assets/alpine-minirootfs.tgz"),
-            File("app/src/main/assets/alpine-minirootfs.tgz"),
+            File("src/main/assets/rootfs.tgz"),
+            File("app/src/main/assets/rootfs.tgz"),
         )
         return candidates.firstOrNull { it.exists() } ?: error("asset not found")
     }
 
     @Test
-    fun extractsTheAlpineRootfs() {
+    fun extractsTheUbuntuRootfs() {
         val dest = Files.createTempDirectory("sbuff-tar-test").toFile()
         dest.deleteOnExit()
         val warnings = ArrayList<String>()
@@ -42,20 +42,22 @@ class TarTest {
         }
         assertTrue("unexpected warnings: $warnings", warnings.isEmpty())
 
-        val busybox = File(dest, "bin/busybox")
-        assertTrue(busybox.isFile)
-        assertTrue(busybox.canExecute())
-        assertEquals(919304L, busybox.length())
+        val bash = File(dest, "bin/bash")
+        assertTrue(bash.isFile)
+        assertTrue(bash.canExecute())
+        assertTrue(File(dest, "usr/bin/apt").exists())
+        assertTrue(File(dest, "usr/bin/dpkg").exists())
+        assertTrue(File(dest, "usr/lib/aarch64-linux-gnu/libc.so.6").exists())
+        assertTrue(File(dest, "lib/ld-linux-aarch64.so.1").exists())
 
         val sh = File(dest, "bin/sh").toPath()
         assertTrue(Files.isSymbolicLink(sh))
-        assertEquals("/bin/busybox", Files.readSymbolicLink(sh).toString())
+        assertEquals("dash", Files.readSymbolicLink(sh).toString())
 
-        assertEquals("3.22.8", File(dest, "etc/alpine-release").readText().trim())
-        assertTrue(File(dest, "lib/ld-musl-aarch64.so.1").canExecute())
-        assertTrue(File(dest, "etc/ssl/certs/ca-certificates.crt").length() > 100)
+        val osRelease = File(dest, "etc/os-release").readText()
+        assertTrue(osRelease, osRelease.contains("Ubuntu 24.04"))
+        assertTrue(File(dest, "etc/apt/sources.list.d/ubuntu.sources").length() > 100)
         assertTrue(File(dest, "root").isDirectory)
-        assertTrue(Files.isSymbolicLink(File(dest, "usr/bin/nc").toPath()))
         assertFalse(File(dest, "etc/sbuff").exists())
     }
 }

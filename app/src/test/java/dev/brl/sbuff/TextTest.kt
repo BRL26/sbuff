@@ -6,7 +6,7 @@ import org.junit.Test
 class TextTest {
     @Test
     fun splitsPlainWords() {
-        assertEquals(listOf("alpine", "whoami"), ShellWords.split("alpine whoami"))
+        assertEquals(listOf("linux", "whoami"), ShellWords.split("linux whoami"))
         assertEquals(listOf("android", "su", "-c", "id"), ShellWords.split("  android   su -c id "))
     }
 

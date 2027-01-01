@@ -1,9 +1,10 @@
 sbuff - Freebuff host on this phone
 
 Commands:
-  alpine <command>    Run a command in the Alpine Linux environment on this phone.
-                      Example: alpine whoami        prints root
-                      Example: alpine apk add git
+  linux <command>     Run a command in the Ubuntu Linux environment on this phone.
+                      Example: linux whoami        prints root
+                      Example: linux apt install git
+  alpine <command>    Old name for linux. It still works.
   android <command>   Run a command in the phone's own shell (like Termux), as the app user.
                       Example: android whoami      prints the app user, for example u0_a123
                       Example: android su -c id    prints root, if the phone is rooted and allows it
@@ -11,7 +12,7 @@ Commands:
 
 Notes:
 - Root is optional. Without root, android su prints an error and all other commands still work.
-- Inside Alpine, android sends the command to the sbuff server on this phone. Keep the server on.
-- The Freebuff CLI runs in /root/sbuff inside Alpine. /root/sbuff/AGENTS.md explains this setup.
-- An unknown command in Alpine prints a short help. Prefix Linux tools with alpine, for example alpine gh.
+- Inside Ubuntu, android sends the command to the sbuff server on this phone. Keep the server on.
+- The Freebuff CLI runs in /root/sbuff inside Ubuntu. /root/sbuff/AGENTS.md explains this setup.
+- An unknown command in Ubuntu prints a short help. Prefix Linux tools with linux, for example linux gh.
 - In the sbuff app terminal, any other line is sent to the Freebuff CLI while the server is on.

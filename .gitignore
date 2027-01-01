@@ -13,5 +13,5 @@ dist/
 /gradlew.bat
 
 # Binary assets are fetched by scripts/fetch-assets.sh and checked against pinned hashes.
-app/src/main/assets/alpine-minirootfs.tgz
+app/src/main/assets/rootfs.tgz
 app/src/main/jniLibs/

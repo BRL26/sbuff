@@ -13,7 +13,7 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
-      - name: Fetch Alpine root filesystem
+      - name: Fetch Ubuntu root filesystem
         run: bash scripts/fetch-assets.sh
 
       - name: Build proot (with statx support)
