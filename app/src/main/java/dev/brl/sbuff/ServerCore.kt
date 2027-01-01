@@ -92,7 +92,10 @@ object ServerCore {
                         app, gen,
                         listOf(
                             "/bin/sh", "-c",
-                            "apk add --no-cache nodejs npm gcompat libstdc++ libgcc && " +
+                            "apk add --no-cache nodejs npm gcompat libstdc++ libgcc bash && " +
+                                // /bin/sh as bash: bash reads BASH_ENV, so commands run with "sh -c"
+                                // get the unknown-command mini help too.
+                                "ln -sf /bin/bash /bin/sh && " +
                                 "npm install -g freebuff --no-fund --no-audit && " +
                                 "/usr/local/bin/freebuff --version"
                         )

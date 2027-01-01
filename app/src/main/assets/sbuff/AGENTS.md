@@ -15,6 +15,10 @@ It is slower than a PC: proot translates system calls in software.
 Use `alpine` for Linux tools (`alpine apk add git`, `python3`, shell scripts, builds).
 Use `android` when you need the phone itself, for example `android ls /sdcard/Download`.
 
+If a command is not found in Alpine, a short help is printed. Prefix Linux tools with
+`alpine`, for example `alpine gh` instead of `gh`. To install a missing tool:
+`alpine apk add <package>`.
+
 ## Android shell and root
 
 - `android <command>` runs the command as the sbuff app user, not as root. It can use the

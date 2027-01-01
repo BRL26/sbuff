@@ -89,6 +89,37 @@ object Env {
         writeFile(File(root, "usr/local/bin/android"), assetText(ctx, "sbuff/android.sh"), true)
         writeFile(File(root, "usr/local/bin/help"), assetText(ctx, "sbuff/help.sh"), true)
         writeFile(File(etc, "help.txt"), helpText(ctx), false)
+
+        // Unknown-command mini help: loaded by bash (BASH_ENV, profile, .bashrc) and ash (ENV).
+        writeFile(File(etc, "sbuff/shell.sh"), assetText(ctx, "sbuff/shell.sh"), false)
+        writeFile(File(root, "etc/profile.d/sbuff.sh"), ". /etc/sbuff/shell.sh\n", false)
+        appendLineIfMissing(File(root, "root/.bashrc"), ". /etc/sbuff/shell.sh")
+
+        // Use bash as /bin/sh when it is installed. Bash reads BASH_ENV for non-interactive
+        // "sh -c" commands, so the command_not_found_handle hook also runs there.
+        if (File(root, "bin/bash").exists()) {
+            val sh = File(root, "bin/sh")
+            try {
+                if (Os.readlink(sh.absolutePath) != "/bin/bash") {
+                    sh.delete()
+                    Os.symlink("/bin/bash", sh.absolutePath)
+                }
+            } catch (_: Exception) {
+                try {
+                    sh.delete()
+                    Os.symlink("/bin/bash", sh.absolutePath)
+                } catch (_: Exception) {
+                }
+            }
+        }
+    }
+
+    private fun appendLineIfMissing(file: File, line: String) {
+        file.parentFile?.mkdirs()
+        val current = if (file.exists()) file.readText() else ""
+        if (current.lineSequence().any { it.trim() == line }) return
+        val prefix = if (current.isEmpty() || current.endsWith("\n")) "" else "\n"
+        file.writeText(current + prefix + line + "\n")
     }
 
     private fun writeFile(file: File, text: String, executable: Boolean) {
@@ -151,6 +182,9 @@ object Env {
         env["PWD"] = "/root/sbuff"
         env["SBUFF_PORT"] = BRIDGE_PORT.toString()
         env["SBUFF_TOKEN"] = AndroidBridge.token
+        // Load the unknown-command mini help in non-interactive bash/sh commands.
+        env["BASH_ENV"] = "/etc/sbuff/shell.sh"
+        env["ENV"] = "/etc/sbuff/shell.sh"
         return pb.start()
     }
 }

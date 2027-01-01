@@ -13,4 +13,5 @@ Notes:
 - Root is optional. Without root, android su prints an error and all other commands still work.
 - Inside Alpine, android sends the command to the sbuff server on this phone. Keep the server on.
 - The Freebuff CLI runs in /root/sbuff inside Alpine. /root/sbuff/AGENTS.md explains this setup.
+- An unknown command in Alpine prints a short help. Prefix Linux tools with alpine, for example alpine gh.
 - In the sbuff app terminal, any other line is sent to the Freebuff CLI while the server is on.
