@@ -11,4 +11,6 @@ sbuff bundles or uses these third-party components:
   Each package inside keeps its own license.
 - **talloc** 2.5.0: LGPL-3.0-or-later, statically linked into `libproot.so`.
   Source: https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz
-- **Freebuff CLI**: MIT, not bundled. Installed at runtime inside Ubuntu from npm (`npm install -g freebuff`).
+- **Freebuff Desktop**: not bundled. Downloaded at runtime by the server setup inside Ubuntu
+  from https://freebuff.com/api/desktop/download/linux-arm64 (an Electron app; each bundled
+  component keeps its own license, see the licenses inside `/opt/Freebuff`).

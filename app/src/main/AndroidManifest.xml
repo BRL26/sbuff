@@ -30,7 +30,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="On-device host for the Freebuff CLI: runs the Ubuntu Linux environment and the local Android bridge while the server switch is on." />
+                android:value="On-device host for the normal Freebuff app: runs Freebuff Desktop headless in Ubuntu Linux and the local Android bridge while the server switch is on." />
         </service>
 
     </application>

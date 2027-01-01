@@ -1,4 +1,10 @@
-sbuff - Freebuff host on this phone
+sbuff - Freebuff host on this phone (experimental)
+
+Turn on the Server switch to run Freebuff Desktop in Ubuntu Linux on this phone.
+Freebuff Desktop runs headless in a virtual display. Sign in with the same
+Freebuff account in the phone browser. Then the normal Freebuff app can use
+this phone as a host. This is experimental and uses a lot of memory.
+The first run downloads Freebuff Desktop and needs about 1 GB of free space.
 
 Commands:
   linux <command>     Run a command in the Ubuntu Linux environment on this phone.
@@ -13,6 +19,6 @@ Commands:
 Notes:
 - Root is optional. Without root, android su prints an error and all other commands still work.
 - Inside Ubuntu, android sends the command to the sbuff server on this phone. Keep the server on.
-- The Freebuff CLI runs in /root/sbuff inside Ubuntu. /root/sbuff/AGENTS.md explains this setup.
+- Freebuff Desktop runs in /root (Ubuntu). /root/sbuff/AGENTS.md explains this setup.
+- If the browser does not open the sign-in page, tap "Open sign-in page" in the app.
 - An unknown command in Ubuntu prints a short help. Prefix Linux tools with linux, for example linux gh.
-- In the sbuff app terminal, any other line is sent to the Freebuff CLI while the server is on.

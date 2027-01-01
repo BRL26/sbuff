@@ -1,8 +1,10 @@
 # AGENTS.md - sbuff environment on Android
 
 You are on **sbuff**, a Freebuff host that runs on an Android phone (app `dev.brl.sbuff`).
-The Freebuff CLI runs inside a real Ubuntu Linux userland on the phone, under proot.
-It is slower than a PC: proot translates system calls in software.
+The Freebuff Desktop app runs headless in a real Ubuntu Linux userland on the phone, under
+proot and Xvfb. This is experimental. It is slower than a PC: proot translates system calls
+in software. The normal Freebuff app can use this phone as a host when Freebuff Desktop is
+on (the server switch in the sbuff app) and signed in to the same Freebuff account.
 
 ## Commands
 
@@ -19,6 +21,15 @@ Use `android` when you need the phone itself, for example `android ls /sdcard/Do
 If a command is not found in Ubuntu, a short help is printed. Prefix Linux tools with
 `linux`, for example `linux gh` instead of `gh`. To install a missing tool:
 `linux apt update && linux apt install <package>`.
+
+## Sign-in
+
+- On the first run, Freebuff Desktop does not have an account yet. sbuff clicks the sign-in
+  button in the virtual display, catches the sign-in link and opens it in the phone browser.
+- Sign in with the same Freebuff account you use in the normal Freebuff app. The browser
+  redirects back to 127.0.0.1 on this phone to finish sign-in.
+- If the browser does not open, tap "Open sign-in page" in the sbuff app.
+- The session is saved in `/root/.config/freebuff-desktop` inside Ubuntu.
 
 ## Android shell and root
 
@@ -37,10 +48,13 @@ If a command is not found in Ubuntu, a short help is printed. Prefix Linux tools
   appended to the end of this file.
 - Ubuntu's files are under `/`; root's home is `/root`. Files in `/root/sbuff` are the same
   files the sbuff app sees.
+- Freebuff Desktop is installed at `/opt/Freebuff` in Ubuntu.
 
 ## Limits
 
 - proot is slower than a native shell. Heavy builds can take a long time.
-- No desktop GUI. Only command-line tools.
+- Headless desktop. Freebuff Desktop runs in a virtual display with no visible window.
+  Use the normal Freebuff app on this phone to see and steer chats.
+- Freebuff Desktop uses a lot of memory and battery. Android can stop it on low memory.
 - Android may stop background work to save battery. Keep the sbuff notification visible.
 - The server stops when the switch is off, or when Android stops the service.
