@@ -194,7 +194,7 @@ class MainActivity : Activity() {
             label("Terminal", 14f, Color.parseColor("#E6EDF3"), bold = true),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         )
-        termHead.addView(label("help · alpine · android", 11f, cHint))
+        termHead.addView(label("help · linux · android", 11f, cHint))
         termCard.addView(termHead)
 
         logScroll = ScrollView(this).apply {
@@ -221,7 +221,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         input = EditText(this).apply {
-            hint = "alpine whoami"
+            hint = "linux whoami"
             setHintTextColor(cHint)
             setTextColor(Color.parseColor("#E6EDF3"))
             textSize = 13f
@@ -352,7 +352,7 @@ class MainActivity : Activity() {
                     statusPill.text = "STARTING"
                     statusPill.setTextColor(cAmber)
                     statusPill.background = rounded(cAmberBg, 20, cAmberStroke)
-                    serverDetail.text = "Starting. Preparing Alpine and the Freebuff CLI..."
+                    serverDetail.text = "Starting. Preparing Ubuntu and the Freebuff CLI..."
                 }
                 ServerCore.Status.ON -> {
                     statusPill.text = "ON"
@@ -400,9 +400,9 @@ class MainActivity : Activity() {
         ServerCore.log("\$ " + text)
         when (parts[0]) {
             "help" -> ServerCore.log(helpText)
-            "alpine" -> Thread({
-                ServerCore.runAlpineFromApp(applicationContext, parts.drop(1))
-            }, "sbuff-alpine").start()
+            "linux", "alpine" -> Thread({
+                ServerCore.runLinuxFromApp(applicationContext, parts.drop(1))
+            }, "sbuff-linux").start()
             "android" -> Thread({
                 ServerCore.runAndroidFromApp(applicationContext, parts.drop(1))
             }, "sbuff-android").start()
