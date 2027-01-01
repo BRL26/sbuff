@@ -85,8 +85,12 @@ class SbuffService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val text = when (ServerCore.status) {
-            ServerCore.Status.ON -> "Freebuff CLI is running on this phone"
-            ServerCore.Status.STARTING -> "Starting Freebuff CLI..."
+            ServerCore.Status.ON -> if (ServerCore.signedIn) {
+                "Freebuff Desktop host is running on this phone"
+            } else {
+                "Waiting for Freebuff sign-in"
+            }
+            ServerCore.Status.STARTING -> "Starting Freebuff Desktop..."
             ServerCore.Status.STOPPING -> "Stopping..."
             ServerCore.Status.OFF -> "Server is off"
         }

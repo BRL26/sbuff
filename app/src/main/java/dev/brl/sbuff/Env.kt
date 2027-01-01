@@ -106,6 +106,12 @@ object Env {
         writeFile(File(root, "usr/local/bin/help"), assetText(ctx, "sbuff/help.sh"), true)
         writeFile(File(etc, "help.txt"), helpText(ctx), false)
 
+        // Experimental Freebuff Desktop host: setup, headless launcher and sign-in link helper.
+        writeFile(File(root, "usr/local/bin/sbuff-setup-desktop"), assetText(ctx, "sbuff/desktop-setup.sh"), true)
+        writeFile(File(root, "usr/local/bin/sbuff-desktop"), assetText(ctx, "sbuff/desktop-start.sh"), true)
+        writeFile(File(root, "usr/local/bin/xdg-open"), assetText(ctx, "sbuff/xdg-open.sh"), true)
+        File(root, "root/.config").mkdirs()
+
         // Unknown-command mini help: loaded by bash (BASH_ENV, profile, .bashrc).
         writeFile(File(etc, "sbuff/shell.sh"), assetText(ctx, "sbuff/shell.sh"), false)
         writeFile(File(root, "etc/profile.d/sbuff.sh"), ". /etc/sbuff/shell.sh\n", false)
@@ -192,6 +198,7 @@ object Env {
         env["PROOT_TMP_DIR"] = tmpDir(ctx).absolutePath
         env["PROOT_LOADER"] = loaderPath(ctx)
         env["HOME"] = "/root"
+        env["XDG_CONFIG_HOME"] = "/root/.config"
         env["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
         env["TERM"] = "xterm-256color"
         env["LANG"] = "C.UTF-8"
