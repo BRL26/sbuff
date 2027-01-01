@@ -1,0 +1,17 @@
+.gradle/
+build/
+app/build/
+local.properties
+dist/
+.research/
+.idea/
+*.iml
+
+# Local Gradle wrapper (CI sets up Gradle 8.9 itself). The wrapper is generated on demand.
+/gradle/
+/gradlew
+/gradlew.bat
+
+# Binary assets are fetched by scripts/fetch-assets.sh and checked against pinned hashes.
+app/src/main/assets/alpine-minirootfs.tgz
+app/src/main/jniLibs/
