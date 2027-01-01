@@ -10,8 +10,10 @@ JNI="$ROOT/app/src/main/jniLibs/arm64-v8a"
 PROOT="$JNI/libproot.so"
 LOADER="$JNI/libproot-loader.so"
 
-ALPINE_URL="https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64/alpine-minirootfs-3.25.1-aarch64.tar.gz"
-ALPINE_SHA="ec3045bc27d4fdb0a6f4405f7f8a71058477832225c03f853f062e949d442964"
+# Alpine 3.22 (apk-tools 2.x). Alpine 3.23+ ships apk-tools 3, which writes its database with
+# O_TMPFILE + linkat(/proc/self/fd/N); proot does not support that, so apk add fails there.
+ALPINE_URL="https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/aarch64/alpine-minirootfs-3.22.8-aarch64.tar.gz"
+ALPINE_SHA="36091efacd083c1cf5a8c837272530bff4fc72db1fbfdef559f52de0d890bca4"
 
 # Portable static PRoot for Android arm64 (termux/proot fork, talloc statically linked).
 PROOT_URL="https://skirsten.github.io/proot-portable-android-binaries/aarch64/proot"

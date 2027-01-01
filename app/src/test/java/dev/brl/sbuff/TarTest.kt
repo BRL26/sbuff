@@ -45,13 +45,13 @@ class TarTest {
         val busybox = File(dest, "bin/busybox")
         assertTrue(busybox.isFile)
         assertTrue(busybox.canExecute())
-        assertEquals(919296L, busybox.length())
+        assertEquals(919304L, busybox.length())
 
         val sh = File(dest, "bin/sh").toPath()
         assertTrue(Files.isSymbolicLink(sh))
         assertEquals("/bin/busybox", Files.readSymbolicLink(sh).toString())
 
-        assertEquals("3.25.1", File(dest, "etc/alpine-release").readText().trim())
+        assertEquals("3.22.8", File(dest, "etc/alpine-release").readText().trim())
         assertTrue(File(dest, "lib/ld-musl-aarch64.so.1").canExecute())
         assertTrue(File(dest, "etc/ssl/certs/ca-certificates.crt").length() > 100)
         assertTrue(File(dest, "root").isDirectory)

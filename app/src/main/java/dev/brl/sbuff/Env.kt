@@ -15,6 +15,10 @@ object Env {
     const val BRIDGE_PORT = 47321
     private const val ROOTFS_ASSET = "alpine-minirootfs.tgz"
 
+    // Bump this whenever the bundled root filesystem changes. An old unpacked rootfs is then
+    // replaced on the next server start (AGENTS.md and the workspace are kept).
+    private const val ROOTFS_VERSION = "3.22.8"
+
     fun rootfs(ctx: Context): File = File(ctx.filesDir, "alpine")
     fun workspace(ctx: Context): File = File(ctx.filesDir, "workspace")
     fun tmpDir(ctx: Context): File = File(ctx.cacheDir, "tmp").also { it.mkdirs() }
@@ -46,8 +50,13 @@ object Env {
 
         val root = rootfs(ctx)
         val marker = File(root, ".sbuff-ready")
-        if (!marker.exists()) {
-            log("sbuff: unpacking Alpine Linux (first run)...")
+        val ready = marker.exists() && try {
+            marker.readText().trim() == ROOTFS_VERSION
+        } catch (_: Exception) {
+            false
+        }
+        if (!ready) {
+            log("sbuff: unpacking Alpine Linux $ROOTFS_VERSION...")
             root.deleteRecursively()
             root.mkdirs()
             try {
@@ -58,8 +67,8 @@ object Env {
                 root.deleteRecursively()
                 throw e
             }
-            marker.writeText("ready\n")
-            log("sbuff: Alpine Linux is ready")
+            marker.writeText("$ROOTFS_VERSION\n")
+            log("sbuff: Alpine Linux $ROOTFS_VERSION is ready")
         }
 
         writeConfig(ctx, root)
